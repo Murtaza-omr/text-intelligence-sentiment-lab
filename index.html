@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مختبر ذكاء النصوص والمشاعر | Text Intelligence &amp; Sentiment Lab — المبرمج مرتضى</title>
+<meta name="description" content="تحليل مشاعر عربي/إنجليزي حقيقي بالمتصفح: معجم شفاف مع نفي ومكثّفات، كلمات مفتاحية TF-IDF، وتدريب مصنّف Naive Bayes على بياناتك. Real in-browser Arabic/English sentiment analysis, TF-IDF keywords and a Naive Bayes trainer by Programmer Mortada.">
+<style>
+:root{--bg:#080a18;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.1);--line:rgba(255,255,255,.15);--txt:#f3f6ff;--mut:#a5b3d4;--acc:#f472b6;--acc2:#818cf8;--good:#34d399;--warn:#fbbf24;--bad:#fb7185;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 520px at 88% -10%,#831843 0,transparent 60%),radial-gradient(820px 520px at 0 112%,#312e81 0,transparent 55%),var(--bg);color:var(--txt);min-height:100vh}
+a{color:#f9a8d4}button,input,select,textarea{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 116px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,rgba(244,114,182,.15),rgba(129,140,248,.13));backdrop-filter:blur(10px);animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{margin:0;font-size:clamp(22px,4vw,36px);line-height:1.25}.sub{color:var(--mut);margin-top:6px;max-width:740px;line-height:1.75}
+.credit{font-weight:800;color:#fff;background:linear-gradient(90deg,#db2777,#4f46e5);padding:8px 14px;border-radius:999px;white-space:nowrap}
+.langbtn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;transition:.2s;min-height:44px}.langbtn:hover{transform:translateY(-2px);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;backdrop-filter:blur(8px);animation:rise .6s ease both;min-width:0}
+.card h2{margin:0 0 12px;font-size:18px;display:flex;gap:8px;align-items:center}
+.icon{width:26px;height:26px;flex:0 0 26px}.icon *{transform-origin:center}
+.spin{animation:spin 8s linear infinite}.pulse{animation:pulse 2s ease-in-out infinite}.wave{animation:wave 2.4s ease-in-out infinite}.floaty{animation:floaty 3.2s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:1;transform:scale(1.1)}}@keyframes wave{0%,100%{opacity:.25}50%{opacity:1}}@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.dash{grid-column:1/-1;background:linear-gradient(160deg,rgba(244,114,182,.11),rgba(255,255,255,.04))}
+.wide{grid-column:1/-1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.kpi{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:16px;padding:12px;transition:.25s}.kpi:hover{transform:translateY(-3px);border-color:var(--acc)}
+.kpi .v{font-size:clamp(18px,3vw,26px);font-weight:900;direction:ltr;text-align:start}.kpi .l{color:var(--mut);font-size:12.5px;margin-top:4px;line-height:1.55}
+.bar{height:8px;background:rgba(255,255,255,.12);border-radius:99px;margin-top:9px;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .6s cubic-bezier(.2,.8,.2,1);animation:barIn .65s cubic-bezier(.2,.8,.2,1) both;transform-origin:0 50%}html[dir=rtl] .bar i{transform-origin:100% 50%}@keyframes barIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.verdict{margin-top:12px;padding:13px 15px;border-radius:16px;font-weight:800;line-height:1.75;border:1px solid var(--line)}
+.verdict.good{background:rgba(52,211,153,.14);border-color:var(--good)}.verdict.warn{background:rgba(251,191,36,.14);border-color:var(--warn)}.verdict.bad{background:rgba(251,113,133,.15);border-color:var(--bad)}
+label{display:block;color:var(--mut);font-size:13px;margin:11px 0 5px;line-height:1.55}
+textarea,input,select{width:100%;background:rgba(0,0,0,.36);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px 11px;outline:none;transition:.2s;line-height:1.7}
+textarea:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(244,114,182,.2)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:linear-gradient(90deg,#db2777,#4f46e5);color:#fff;border:0;border-radius:13px;padding:11px 15px;cursor:pointer;font-weight:800;transition:.2s;margin:6px 3px 0;min-height:44px}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.13)}.btn:active,.chip:active{transform:scale(.96)}.btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+canvas{width:100%;height:auto;aspect-ratio:640/290;display:block}
+table{width:100%;min-width:640px;border-collapse:collapse;font-size:13.5px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top;line-height:1.6}th{color:var(--mut)}
+.scroll{overflow-x:auto}.mut{color:var(--mut);line-height:1.8;font-size:13.5px}.mono{direction:ltr;font-family:ui-monospace,Menlo,Consolas,monospace}
+#log{max-height:180px;overflow:auto;font-size:13px;line-height:1.95;color:var(--mut)}
+.chip2{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.chip2.pos{background:rgba(52,211,153,.18);color:#6ee7b7}.chip2.neg{background:rgba(251,113,133,.18);color:#fda4af}.chip2.neu{background:rgba(251,191,36,.16);color:#fcd34d}
+.kw{display:grid;grid-template-columns:minmax(70px,1fr) 2fr 64px;gap:9px;align-items:center;margin:7px 0;font-size:13.5px}.kw>span,.prob>span{min-width:0;overflow-wrap:anywhere}
+.kw .bar{margin:0}.kw .n{direction:ltr;text-align:end;color:var(--mut)}
+.hit{font-size:12.5px;color:var(--mut);line-height:1.7}.hit b.p{color:#6ee7b7}.hit b.n{color:#fda4af}
+.prob{display:grid;grid-template-columns:minmax(80px,1fr) 2fr 64px;gap:9px;align-items:center;margin:7px 0;font-size:14px}
+.prob .bar{margin:0}.prob .n{direction:ltr;text-align:end}
+#sabBtn{position:fixed;inset-inline-end:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 55%,#991b1b);cursor:pointer;z-index:60;box-shadow:0 12px 32px rgba(239,68,68,.45);transition:.2s;padding:0}
+#sabBtn:hover{transform:scale(1.07)}#sabBtn:active{transform:scale(.94)}
+.eye{position:absolute;top:22px;width:13px;height:17px;background:#fff;border-radius:50%;overflow:hidden}
+.eye.l{inset-inline-start:15px}.eye.r{inset-inline-end:15px}
+.pupil{position:absolute;width:7px;height:7px;background:#111;border-radius:50%;left:3px;top:5px;transition:transform .08s linear}
+#sabPanel{position:fixed;inset-inline-end:18px;bottom:calc(96px + env(safe-area-inset-bottom));width:min(390px,calc(100vw - 28px));max-height:min(560px,calc(100dvh - 120px));display:flex;flex-direction:column;background:#131026;border:1px solid var(--line);border-radius:22px;z-index:61;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden}
+#sabPanel[hidden]{display:none}#sabPanel.open{animation:pop .3s ease both}@keyframes pop{from{opacity:0;transform:scale(.85) translateY(16px)}to{opacity:1;transform:none}}
+#sabHead{padding:13px 16px;background:linear-gradient(90deg,#b91c1c,#7c3aed);font-weight:900;display:flex;justify-content:space-between;align-items:center}
+#sabHead button{background:none;border:0;color:#fff;font-size:19px;cursor:pointer;min-width:44px;min-height:44px}
+#sabMsgs{padding:13px;overflow:auto;display:flex;flex-direction:column;gap:9px;min-height:0;flex:1}
+.msg{padding:10px 12px;border-radius:15px;line-height:1.75;font-size:14px;white-space:pre-wrap;max-width:92%;overflow-wrap:anywhere}
+.msg.bot{background:rgba(255,255,255,.08);align-self:flex-start}.msg.me{background:linear-gradient(90deg,#db2777,#4f46e5);align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 13px 9px}.chip{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer;font-size:12.5px}.chip:hover{border-color:var(--acc)}
+#sabForm{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}#sabForm input{flex:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1 data-i="title"></h1>
+    <div class="sub" data-i="subtitle"></div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="credit" data-i="credit"></span>
+      <button class="langbtn" id="langBtn" type="button"></button>
+    </div>
+  </div>
+  <svg class="icon floaty" style="width:94px;height:94px;flex-basis:94px" viewBox="0 0 100 100" aria-hidden="true">
+    <rect x="14" y="18" width="72" height="52" rx="14" fill="none" stroke="#f472b6" stroke-width="3"/>
+    <path d="M32 70l-4 16 22-16" fill="none" stroke="#f472b6" stroke-width="3" stroke-linejoin="round"/>
+    <path class="wave" d="M26 36h34M26 47h48M26 58h26" stroke="#818cf8" stroke-width="4" stroke-linecap="round"/>
+    <circle class="pulse" cx="74" cy="34" r="6" fill="#34d399"/>
+  </svg>
+</header>
+
+<section class="grid">
+  <div class="card dash">
+    <h2><svg class="icon" viewBox="0 0 24 24"><path class="pulse" d="M4 19V9m8 10V5m8 14v-8" stroke="#f472b6" stroke-width="3" stroke-linecap="round" fill="none"/></svg><span data-i="dash"></span></h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+    <p class="mut" data-i="honest"></p>
+  </div>
+
+  <div class="card">
+    <h2><svg class="icon" viewBox="0 0 24 24"><path class="wave" d="M4 6h16M4 12h11M4 18h14" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round"/></svg><span data-i="corpusIn"></span></h2>
+    <label data-i="corpusLab" for="corpus"></label>
+    <textarea id="corpus" rows="9" spellcheck="false" dir="auto"></textarea>
+    <div>
+      <button class="btn" id="analyzeBtn" type="button" data-i="analyze"></button>
+      <button class="btn ghost" id="sampleBtn" type="button" data-i="sample"></button>
+      <button class="btn ghost" id="clearBtn" type="button" data-i="clear"></button>
+    </div>
+    <label data-i="uploadLab" for="fileIn"></label>
+    <input id="fileIn" type="file" accept=".txt,.csv,text/plain,text/csv">
+    <p class="mut" data-i="corpusNote"></p>
+  </div>
+
+  <div class="card">
+    <h2><svg class="icon" viewBox="0 0 24 24"><circle class="pulse" cx="12" cy="12" r="4" fill="#34d399"/><path class="wave" d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="#818cf8" stroke-width="2.2" stroke-linecap="round"/></svg><span data-i="chartT"></span></h2>
+    <canvas id="chart" width="640" height="290" role="img" aria-label="sentiment chart"></canvas>
+    <p class="mut" data-i="chartNote"></p>
+    <h2 style="margin-top:16px"><svg class="icon" viewBox="0 0 24 24"><path class="spin" style="transform-origin:12px 12px" d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/></svg><span data-i="kwT"></span></h2>
+    <div id="keywords"></div>
+    <p class="mut" data-i="kwNote"></p>
+  </div>
+
+  <div class="card wide">
+    <h2><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="#818cf8" stroke-width="2"/><path class="wave" d="M3 9h18M9 9v11" stroke="#f472b6" stroke-width="2"/></svg><span data-i="tableT"></span></h2>
+    <div class="scroll" tabindex="0"><table><thead><tr id="theadRow"></tr></thead><tbody id="tbody"></tbody></table></div>
+    <div>
+      <button class="btn ghost" id="csvBtn" type="button" data-i="expCsv"></button>
+      <button class="btn ghost" id="jsonBtn" type="button" data-i="expJson"></button>
+      <button class="btn ghost" id="copyBtn" type="button" data-i="copySum"></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><svg class="icon" viewBox="0 0 24 24"><circle class="pulse" cx="7" cy="7" r="3" fill="#34d399"/><circle class="pulse" cx="17" cy="9" r="3" fill="#fb7185" style="animation-delay:.6s"/><circle class="pulse" cx="11" cy="17" r="3" fill="#818cf8" style="animation-delay:1.1s"/><path d="M9.5 8.5l5 .2M8.5 9.8l1.6 4.4M15.4 11.6l-2.6 3.2" stroke="#f472b6" stroke-width="1.8"/></svg><span data-i="nbT"></span></h2>
+    <label data-i="trainLab" for="train"></label>
+    <textarea id="train" rows="9" spellcheck="false" dir="auto"></textarea>
+    <div>
+      <button class="btn" id="trainBtn" type="button" data-i="trainBtn"></button>
+      <button class="btn ghost" id="trainSampleBtn" type="button" data-i="trainSample"></button>
+    </div>
+    <p class="mut" id="nbInfo" aria-live="polite"></p>
+  </div>
+
+  <div class="card">
+    <h2><svg class="icon" viewBox="0 0 24 24"><path class="floaty" d="M12 3l2.2 5.4L20 9.2l-4.2 3.9 1.1 5.7L12 16l-4.9 2.8 1.1-5.7L4 9.2l5.8-.8z" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/></svg><span data-i="predT"></span></h2>
+    <label data-i="predLab" for="predIn"></label>
+    <textarea id="predIn" rows="3" spellcheck="false" dir="auto"></textarea>
+    <button class="btn" id="predBtn" type="button" data-i="predBtn"></button>
+    <div id="predOut" style="margin-top:12px" aria-live="polite"></div>
+    <p class="mut" data-i="predNote"></p>
+    <h2 style="margin-top:16px"><svg class="icon" viewBox="0 0 24 24"><path class="wave" d="M5 5h14M5 12h14M5 19h9" stroke="#34d399" stroke-width="2.4" stroke-linecap="round"/></svg><span data-i="logT"></span></h2>
+    <div id="log" aria-live="polite"></div>
+  </div>
+</section>
+<p class="mut" style="text-align:center;margin-top:18px" data-i="footer"></p>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-haspopup="dialog" aria-controls="sabPanel" aria-expanded="false">
+  <span class="eye l"><span class="pupil"></span></span>
+  <span class="eye r"><span class="pupil"></span></span>
+</button>
+<div id="sabPanel" hidden role="dialog" aria-label="Sabouna AI">
+  <div id="sabHead"><span data-i="sabName"></span><button id="sabClose" type="button" aria-label="Close">✕</button></div>
+  <div id="sabMsgs" role="log" aria-live="polite"></div>
+  <div class="chips" id="sabChips"></div>
+  <form id="sabForm"><input id="sabIn" autocomplete="off" dir="auto"><button class="btn" type="submit" data-i="send" style="margin:0"></button></form>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let lang="ar";
+const I={
+ar:{title:"مختبر ذكاء النصوص والمشاعر",subtitle:"حلّل مشاعر نصوصك العربية والإنجليزية بمعجم شفاف يفهم النفي والمكثّفات، استخرج الكلمات المفتاحية بـ TF-IDF، ودرّب مصنّف Naive Bayes حقيقياً على أمثلتك الموسومة — كل الحساب في متصفحك.",credit:"المبرمج مرتضى",langBtn:"English",
+dash:"لوحة التحكم الحقيقية",honest:"الصدق أولاً: درجة المشاعر معجمية شفافة (كل كلمة مؤثرة تظهر في الجدول مع أثر النفي/التكثيف)، ليست نموذجاً لغوياً ضخماً — قد تخطئ في السخرية والسياق المعقّد. مصنّف Naive Bayes يتعلم فقط من أمثلتك أنت. لا تُرسل نصوصك إلى أي خادم.",
+corpusIn:"النصوص المراد تحليلها",corpusLab:"نص واحد في كل سطر (تقييمات، تعليقات، رسائل…)",analyze:"حلّل الآن",sample:"مثال قابل للتعديل",clear:"مسح",
+uploadLab:"أو ارفع ملف .txt / .csv (سطر لكل نص)",corpusNote:"يُحلَّل تلقائياً أثناء الكتابة. الأسطر الفارغة تُتجاهل. حدّ عملي: أول 500 سطر، و4000 حرف لكل سطر.",
+chartT:"مشاعر كل نص",chartNote:"كل عمود = درجة مركّبة لنص واحد بين ‎-1‎ و ‎+1‎ (أخضر إيجابي، أحمر سلبي، أصفر محايد).",
+kwT:"الكلمات المفتاحية TF-IDF",kwNote:"TF-IDF حقيقي على مجموعتك: كلمات تتكرر في نصوص قليلة تبرز أكثر. كلمات الوقف العربية/الإنجليزية مستبعدة.",
+tableT:"تفصيل كل نص — لماذا هذه الدرجة؟",expCsv:"تصدير CSV",expJson:"تصدير JSON",copySum:"نسخ الملخص",
+nbT:"تدريب مصنّف Naive Bayes",trainLab:"مثال موسوم في كل سطر بصيغة: التصنيف | النص",trainBtn:"درّب المصنّف",trainSample:"مثال تدريب قابل للتعديل",
+predT:"تنبؤ بنص جديد",predLab:"اكتب نصاً وسيصنّفه النموذج المدرَّب مع الاحتمالات",predBtn:"صنّف النص",
+predNote:"الاحتمالات من لوغاريتمات Naive Bayes مع تنعيم لابلاس α=1، مطبّعة بـ softmax. الكلمات غير المرئية في التدريب قد تنحاز بالتصنيف الأقل كلمات، لذا زوّد أمثلة متوازنة.",noData:"لا بيانات بعد — أضف نصوصاً أولاً.",fileBig:"الملف أكبر من 2MB — قسّمه أو قلّصه.",fileEmpty:"الملف فارغ، لم تتغيّر نصوصك.",truncNote:"تنبيه: قُصّت النصوص إلى أول 500 سطر.",predNoWords:"النص بلا كلمات قابلة للتصنيف (رموز فقط؟).",predUnseen:"تنبيه: لا كلمة في النص ظهرت في التدريب، فالنتيجة من أولويات التصنيفات فقط.",staleModel:"غيّرت أمثلة التدريب — أعد التدريب ليأخذ النموذج تعديلك.",retrained:"أُعيد تدريب النموذج النهائي على كل الأمثلة بعد التقييم.",closeL:"إغلاق",chartL:"رسم مشاعر كل نص",moreHits:n=>`+${n} أخرى`,
+logT:"سجل الأحداث",footer:"مختبر ذكاء النصوص والمشاعر — المبرمج مرتضى / Programmer Mortada",
+sabName:"صابونة AI",send:"إرسال",sabPh:"اسأل صابونة عن المشروع أو بياناتك…",
+kTexts:"نصوص محلّلة",kWords:"كلمات كلية",kAvg:"متوسط المشاعر",kPos:"نسبة الإيجابي",kNeg:"نسبة السلبي",kUniq:"كلمات فريدة",kDiv:"التنوع المعجمي",kLang:"عربي / إنجليزي / مختلط",
+pos:"إيجابي",neg:"سلبي",neu:"محايد",arL:"عربي",enL:"إنجليزي",mixL:"مختلط",noneL:"—",
+thN:"#",thText:"النص",thLang:"اللغة",thWords:"كلمات",thScore:"الدرجة",thLabel:"الحكم",thHits:"الكلمات المؤثرة (مع النفي/التكثيف)",
+emptyVerdict:"ألصق نصوصاً في صندوق الإدخال أو اضغط «مثال قابل للتعديل» لترى لوحة التحكم تعمل على بيانات حقيقية.",
+noKw:"لا كلمات مفتاحية بعد — أضف نصوصاً أطول.",noRows:"لا نصوص بعد.",
+verdict:(a,p,n,u)=>`المتوسط العام ${a} — ${p}% إيجابي، ${n}% سلبي، ${u}% محايد. الحكم مبني على ${""}درجات المعجم الشفافة في الجدول أدناه.`,
+logAnalyze:n=>`حُلّل ${n} نصاً وحُدّثت لوحة التحكم والرسوم.`,logSample:"حُمّل مثال قابل للتعديل (بيانات تجريبية للتجربة فقط، عدّلها بحرية).",
+logClear:"مُسحت النصوص.",logFile:(n,f)=>`قُرئ ${n} سطراً من الملف ${f} محلياً.`,logFileErr:"تعذّرت قراءة الملف.",
+logExport:t=>`صُدّر تقرير ${t}.`,logCopy:"نُسخ الملخص إلى الحافظة.",logCopyErr:"تعذّر النسخ التلقائي في هذا المتصفح.",
+nbNeed:"أدخل أمثلة موسومة بصيغة: التصنيف | النص — تصنيفان على الأقل، ومثالان لكل تصنيف على الأقل.",
+nbDone:(c,tr,te,acc,mode)=>`دُرّب على ${tr} مثالاً، ${c} تصنيفات. الدقة ${acc}% على ${te} مثالاً (${mode}).`,
+nbTest:"اختبار محجوز: كل رابع مثال لكل تصنيف",nbResub:"إعادة تقييم على التدريب نفسه لقلّة الأمثلة — متفائلة، أضف أمثلة أكثر لاختبار حقيقي",
+nbVocab:v=>`حجم المفردات المتعلَّمة: ${v} كلمة.`,logTrain:(c,a)=>`دُرّب Naive Bayes: ${c} تصنيفات، دقة ${a}%.`,
+predNeed:"درّب المصنّف أولاً ثم اكتب نصاً للتنبؤ.",predEmpty:"اكتب نصاً للتنبؤ أولاً.",
+predTop:(l,p)=>`التصنيف الأرجح: ${l} (${p}%)`,logPred:l=>`تنبؤ جديد: ${l}.`,
+sumTitle:"ملخص مختبر ذكاء النصوص والمشاعر — المبرمج مرتضى",
+chips:["ما هذا المشروع؟","كيف تُحسب المشاعر؟","ما بياناتي الحالية؟","كيف أدرّب المصنّف؟"],
+sabHello:"أهلاً! أنا صابونة AI 🔴 اسألني عن المشروع، أو كيف تُحسب درجة المشاعر، أو عن بياناتك الحالية داخل المختبر."},
+en:{title:"Text Intelligence & Sentiment Lab",subtitle:"Analyze Arabic & English sentiment with a transparent lexicon that understands negation and intensifiers, extract TF-IDF keywords, and train a real Naive Bayes classifier on your own labeled examples — all computed in your browser.",credit:"Programmer Mortada",langBtn:"العربية",
+dash:"Live Dashboard",honest:"Honesty first: the sentiment score is a transparent lexicon (every influential word is shown in the table with negation/intensifier effects), not a large language model — it can miss sarcasm and complex context. The Naive Bayes classifier learns only from your examples. Your texts are never sent to a server.",
+corpusIn:"Texts to analyze",corpusLab:"One text per line (reviews, comments, messages…)",analyze:"Analyze now",sample:"Editable example",clear:"Clear",
+uploadLab:"Or upload a .txt / .csv file (one text per line)",corpusNote:"Analyzes live as you type. Empty lines are ignored. Practical limit: first 500 lines, 4000 characters per line.",
+chartT:"Sentiment per text",chartNote:"Each bar = one text's compound score between -1 and +1 (green positive, red negative, amber neutral).",
+kwT:"TF-IDF keywords",kwNote:"Real TF-IDF over your corpus: words concentrated in few texts rank higher. Arabic/English stopwords are excluded.",
+tableT:"Per-text breakdown — why this score?",expCsv:"Export CSV",expJson:"Export JSON",copySum:"Copy summary",
+nbT:"Train a Naive Bayes classifier",trainLab:"One labeled example per line: label | text",trainBtn:"Train classifier",trainSample:"Editable training example",
+predT:"Predict a new text",predLab:"Type a text and the trained model classifies it with probabilities",predBtn:"Classify text",
+predNote:"Probabilities come from Naive Bayes log-scores with Laplace smoothing α=1, normalized by softmax. Words unseen in training can bias toward the label with fewer words, so keep examples balanced.",noData:"No data yet — add texts first.",fileBig:"File is larger than 2MB — split or shrink it.",fileEmpty:"The file is empty; your texts were kept.",truncNote:"Note: texts were truncated to the first 500 lines.",predNoWords:"The text has no classifiable words (symbols only?).",predUnseen:"Note: no word in the text appeared in training, so this is from label priors only.",staleModel:"You edited the training examples — retrain so the model picks up your change.",retrained:"The final model was retrained on all examples after evaluation.",closeL:"Close",chartL:"Sentiment per text chart",moreHits:n=>`+${n} more`,
+logT:"Event log",footer:"Text Intelligence & Sentiment Lab — Programmer Mortada / المبرمج مرتضى",
+sabName:"Sabouna AI",send:"Send",sabPh:"Ask Sabouna about the project or your data…",
+kTexts:"Texts analyzed",kWords:"Total words",kAvg:"Average sentiment",kPos:"% positive",kNeg:"% negative",kUniq:"Unique words",kDiv:"Lexical diversity",kLang:"Arabic / English / Mixed",
+pos:"Positive",neg:"Negative",neu:"Neutral",arL:"Arabic",enL:"English",mixL:"Mixed",noneL:"—",
+thN:"#",thText:"Text",thLang:"Language",thWords:"Words",thScore:"Score",thLabel:"Verdict",thHits:"Influential words (with negation/intensifier)",
+emptyVerdict:"Paste texts into the input box or press “Editable example” to see the dashboard work on real data.",
+noKw:"No keywords yet — add longer texts.",noRows:"No texts yet.",
+verdict:(a,p,n,u)=>`Overall average ${a} — ${p}% positive, ${n}% negative, ${u}% neutral. Based on the transparent lexicon scores in the table below.`,
+logAnalyze:n=>`Analyzed ${n} texts; dashboard and charts updated.`,logSample:"Loaded an editable example (demo data for trying only — edit freely).",
+logClear:"Texts cleared.",logFile:(n,f)=>`Read ${n} lines from file ${f} locally.`,logFileErr:"Could not read the file.",
+logExport:t=>`Exported ${t} report.`,logCopy:"Summary copied to clipboard.",logCopyErr:"Automatic copy failed in this browser.",
+nbNeed:"Enter labeled examples as: label | text — at least 2 labels, at least 2 examples each.",
+nbDone:(c,tr,te,acc,mode)=>`Trained on ${tr} examples, ${c} labels. Accuracy ${acc}% on ${te} examples (${mode}).`,
+nbTest:"held-out test: every 4th example per label",nbResub:"resubstitution on the training set itself (too few examples) — optimistic; add more for a real test",
+nbVocab:v=>`Learned vocabulary size: ${v} words.`,logTrain:(c,a)=>`Trained Naive Bayes: ${c} labels, accuracy ${a}%.`,
+predNeed:"Train the classifier first, then type a text to predict.",predEmpty:"Type a text to predict first.",
+predTop:(l,p)=>`Most likely label: ${l} (${p}%)`,logPred:l=>`New prediction: ${l}.`,
+sumTitle:"Text Intelligence & Sentiment Lab summary — Programmer Mortada",
+chips:["What is this project?","How is sentiment computed?","What is my current data?","How do I train the classifier?"],
+sabHello:"Hi! I'm Sabouna AI 🔴 Ask me about the project, how the sentiment score is computed, or about your current data in the lab."}};
+const t=()=>I[lang];
+
+/* ---------- Lexicons (transparent, inspectable) ---------- */
+function norm(w){return w.toLowerCase().replace(/[’‘]/g,"'").replace(/ٱ/g,"ا").replace(/[ً-ٰٟ]/g,"").replace(/[إأآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ء/g,"").replace(/ـ/g,"");}
+const POS_EN="good great excellent amazing awesome fantastic wonderful perfect love loved like happy glad beautiful best brilliant superb outstanding pleasant enjoy enjoyed fast easy helpful friendly recommend impressive smooth reliable comfortable delicious fresh clean strong success successful win winner favorite favourite nice cool fun exciting proud grateful thanks thank welcome safe smart powerful stable affordable valuable lovely delightful exceptional remarkable splendid gorgeous charming polite generous honest brave".split(" ");
+const NEG_EN="bad terrible awful horrible worst hate hated dislike sad angry poor disappointing disappointed slow difficult hard useless broken fail failed failure problem problems error wrong dirty expensive weak ugly boring annoying frustrated frustration regret avoid waste scam fake dangerous unsafe rude noisy crowded cold stale rotten sick pain painful crash crashed bug bugs complaint complaints refund delay delayed late missing lost damage damaged mediocre dreadful disgusting pathetic shame crashes crashing fails failing hates loving loves".split(" ");
+const POS_AR="ممتاز رائع جميل سعيد أحب حب جيد افضل أفضل ناجح نجاح سريع سهل مفيد نظيف لذيذ مريح قوي ذكي آمن مذهل بديع فاخر ممتعة ممتع فرح فخور شكرا مرحبا أهلا راقي أنيق مبهر خارق مثالي لطيف كريم صادق شجاع حلو طيب عظيم راقية سريعة نظيفة لذيذة جميلة رائعة ممتازة زين خوش يخبل فدشي مبسوط فرحان مرتاح مضبوط كفو يجنن رهيب عاشت تستاهل حبايب".split(" ");
+const NEG_AR="سيء سيئ فاشل فشل بطيء صعب مكسور عطل مشكلة خطأ قذر غالي ضعيف قبيح ممل مزعج محبط ندم تجنب هدر احتيال مزيف خطير وقح صاخب مزدحم بارد فاسد مريض ألم تأخير متأخر مفقود تالف رديء بشع مقرف مخزي حزين غاضب أكره كره تعيس فظيع مرعب كارثة خسارة خسران تعبان ضايج زعلان مقهور مخنوك خربان عطلان زفت جوعان بردان تعبانه ضايجه".split(" ");
+const POS=new Set([...POS_EN,...POS_AR].map(norm));
+const NEG=new Set([...NEG_EN,...NEG_AR].map(norm));
+const NEGATORS=new Set(["not","no","never","n't","dont","don't","doesnt","doesn't","isnt","isn't","cant","can't","wont","won't","without","hardly","barely","لا","لم","لن","ما","مش","مو","غير","بدون","ليس","ليست","ابدا","أبدا","ماكو","cannot","nothing","neither","nor","nope","aint","ain't"].map(norm));
+const INTENS=(()=>{const raw={"very":1.6,"really":1.5,"extremely":2,"so":1.4,"super":1.7,"absolutely":1.8,"totally":1.6,"incredibly":1.9,"جدا":1.7,"كثيرا":1.5,"للغاية":1.9,"تماما":1.6,"خالص":1.5,"كلش":1.6,"هواية":1.5,"حيل":1.5};const o={};for(const k in raw)o[norm(k)]=raw[k];return o;})();
+function lexBase(n){
+  const tries=[n];
+  let x=n;
+  for(const p of ["وال","فال","بال","كال","لل","ال","و","ف","ب","ل"]){if(x.startsWith(p)&&x.length>p.length+2){tries.push(x.slice(p.length));}}
+  for(let d=0;d<2;d++)tries.slice().forEach(v=>{
+    if(v.endsWith("ا")&&v.length>3)tries.push(v.slice(0,-1));
+    if(v.endsWith("ه")&&v.length>3)tries.push(v.slice(0,-1));
+    if(v.endsWith("ي")&&v.length>3)tries.push(v.slice(0,-1));
+    for(const suf of ["ون","ين","ات"])if(v.endsWith(suf)&&v.length>suf.length+2)tries.push(v.slice(0,-suf.length));});
+  for(const v of tries){if(POS.has(v))return 1;if(NEG.has(v))return -1;}
+  return 0;
+}
+const STOP=new Set(("the a an and or but if then else of at by for with about into through after over between out against during without before under around among is are was were be been being have has had do does did will would shall should can could may might must i you he she it we they me him her us them my your his its our their this that these those am an as to in on from not no so very " +
+"في من إلى الى على عن أن ان ما لا لم لن هو هي أيضا ايضا زال فقط بل كما كان كانت يكون تكون هذا هذه ذلك تلك الذي التي مع عند لدى بين غير كل أي اي بعد قبل عند لدى له لها به بها فيه فيها منه منها عليه عليها أنا نحن أنت انت هم هن يا قد لقد سوف لن لم ما لا إن ان أو او ثم بل لكن حتى إذا اذا لو كي كما مثل نحو دون لدى").split(/\s+/).map(norm));
+
+function tokenize(s){const out=[];let boundary=true;const re=/[\p{L}\p{N}\p{M}]+(?:['’][\p{L}\p{M}]+)?|([.!؟?،,؛;:…])/gu;let m;
+  while((m=re.exec(String(s).toLowerCase()))!==null){if(m[1]){boundary=true;continue;}
+    out.push({raw:m[0],n:norm(m[0]),boundary});boundary=false;}
+  return out;}
+function detectLang(s){
+  const ar=(s.match(/[\u0621-\u064A\u066E-\u06D3]/g)||[]).length, en=(s.match(/[A-Za-zÀ-ÖØ-öø-ÿ]/g)||[]).length;
+  if(!ar&&!en)return"none"; if(ar&&en){const r=ar/(ar+en); return r>0.75?"ar":r<0.25?"en":"mix";}
+  return ar?"ar":"en";
+}
+function analyzeText(text){
+  const toks=tokenize(text); const hits=[];
+  let negLeft=0, intensLeft=0, intensVal=1;
+  toks.forEach((tk,i)=>{
+    if(tk.boundary&&i>0){negLeft=0;intensLeft=0;}
+    const next=i<toks.length-1?toks[i+1].n:"";
+    if(NEGATORS.has(tk.n)){
+      if((tk.n==="ما"&&next==="زال")||next==="فقط"||next==="only"){negLeft=0;return;}
+      negLeft=4; return;
+    }
+    if(INTENS[tk.n]){
+      const arabic=/[\u0621-\u064A]/.test(tk.n);
+      const prevHit=hits.length&&hits[hits.length-1].idx===i-1?hits[hits.length-1]:null;
+      if(arabic&&prevHit&&!prevHit.intensified){
+        prevHit.w=+(prevHit.w*INTENS[tk.n]).toFixed(2);prevHit.intensified=true;
+        prevHit.notes.push("×"+INTENS[tk.n]);
+      }else{intensVal=INTENS[tk.n];intensLeft=2;}
+      if(negLeft>0)negLeft--;
+      return;
+    }
+    const base=lexBase(tk.n);
+    if(base){
+      let w=base; const notes=[]; let intensified=false;
+      if(intensLeft>0){w*=intensVal;notes.push("×"+intensVal);intensified=true;intensLeft=0;}
+      if(negLeft>0){w=-w;notes.push(lang==="ar"?"منفي":"negated");negLeft=0;}
+      hits.push({word:tk.raw,w:+w.toFixed(2),notes,idx:i,intensified});
+    }else{
+      if(negLeft>0)negLeft--;
+      if(intensLeft>0)intensLeft--;
+    }
+  });
+  const score=hits.reduce((a,h)=>a+h.w,0);
+  const compound=score/Math.sqrt(score*score+4);
+  const label=compound>0.15?"pos":compound<-0.15?"neg":"neu";
+  const sentences=text.split(/[.!؟?\n]+/).map(x=>x.trim()).filter(Boolean).length|| (toks.length?1:0);
+  const uniq=new Set(toks.map(x=>x.n));
+  return {text,tokens:toks,words:toks.length,uniq:uniq.size,score:+score.toFixed(2),compound:+compound.toFixed(3),label,
+    hits:hits.map(h=>({word:h.word,w:h.w,notes:h.notes})),
+    lang:detectLang(text),sentences,avgSentLen:sentences?+(toks.length/sentences).toFixed(1):0,
+    ttr:toks.length?+(uniq.size/toks.length).toFixed(3):0};
+}
+function corpusLines(){return $("corpus").value.split(/\n/).map(x=>x.trim()).filter(Boolean).slice(0,500).map(x=>x.slice(0,4000));}
+function corpusTotal(){return $("corpus").value.split(/\n/).map(x=>x.trim()).filter(Boolean).length;}
+let state={rows:[],keywords:[]};
+function tfidf(rows){
+  const rawForm=new Map();
+  rows.forEach(r=>r.tokens.forEach(x=>{if(!rawForm.has(x.n))rawForm.set(x.n,x.raw);}));
+  const docs=rows.map(r=>r.tokens.map(x=>x.n).filter(w=>w.length>2&&!STOP.has(w)&&!NEGATORS.has(w)&&!INTENS[w]&&!/^[\d\p{L}]*\d[\d\p{L}]*$/u.test(w)));
+  const df=new Map(); docs.forEach(d=>new Set(d).forEach(w=>df.set(w,(df.get(w)||0)+1)));
+  const scores=new Map(); const N=Math.max(1,docs.length);
+  docs.forEach(d=>{const tf=new Map();d.forEach(w=>tf.set(w,(tf.get(w)||0)+1));
+    tf.forEach((c,w)=>{const idf=Math.log((N+1)/((df.get(w)||0)+1))+1;scores.set(w,(scores.get(w)||0)+(c/Math.max(1,d.length))*idf);});});
+  return [...scores.entries()].map(([w,s])=>({w:rawForm.get(w)||w,s:+s.toFixed(4),df:df.get(w)})).sort((a,b)=>b.s-a.s).slice(0,12);
+}
+</script>
+<script>
+const logEntries=[];
+function logEvent(msg,key,args){logEntries.unshift({msg,key,args});if(logEntries.length>30)logEntries.pop();renderLog();}
+function renderLog(){$("log").innerHTML="";logEntries.forEach(e=>{const d=document.createElement("div");
+  d.textContent="• "+(e.key&&typeof t()[e.key]==="function"?t()[e.key](...(e.args||[])):e.key&&t()[e.key]?t()[e.key]:e.msg);
+  $("log").appendChild(d);});}
+function fmt(n,d=2){return Number(n).toLocaleString(lang==="ar"?"ar-EG":"en-US",{maximumFractionDigits:d,minimumFractionDigits:0});}
+function render(logIt){
+  const lines=corpusLines(); const rows=lines.map(analyzeText); state.rows=rows; state.keywords=tfidf(rows);
+  const T=t(); const n=rows.length;
+  const words=rows.reduce((a,r)=>a+r.words,0);
+  const avg=n?rows.reduce((a,r)=>a+r.compound,0)/n:0;
+  const pos=n?rows.filter(r=>r.label==="pos").length/n*100:0;
+  const neg=n?rows.filter(r=>r.label==="neg").length/n*100:0;
+  const neu=n?100-pos-neg:0;
+  const allUniq=new Set(); rows.forEach(r=>r.tokens.forEach(x=>allUniq.add(x.n)));
+  const div=words?allUniq.size/words:0;
+  const lc={ar:0,en:0,mix:0,none:0}; rows.forEach(r=>lc[r.lang]++);
+  const kpis=[
+    [n,T.kTexts,n?Math.min(100,n/5):0],[words,T.kWords,words?Math.min(100,words/5):0],
+    [n?(avg>=0?"+":"")+avg.toFixed(2):"—",T.kAvg,n?(avg+1)/2*100:0],
+    [pos.toFixed(0)+"%",T.kPos,pos],[neg.toFixed(0)+"%",T.kNeg,neg],
+    [allUniq.size,T.kUniq,allUniq.size?Math.min(100,allUniq.size/3):0],
+    [div.toFixed(2),T.kDiv,div*100],
+    [`${lc.ar} / ${lc.en} / ${lc.mix}`+(lc.none?` / ${lc.none}`:""),T.kLang+(lc.none?" / —":""),n?100:0]];
+  $("kpis").innerHTML=kpis.map(([v,l,p])=>`<div class="kpi"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div><div class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div></div>`).join("");
+  const v=$("verdict");
+  if(!n){v.className="verdict warn";v.textContent=T.emptyVerdict;}
+  else{v.className="verdict "+(avg>0.12?"good":avg<-0.12?"bad":"warn");
+    const pi=Math.round(pos),ni=Math.round(neg);
+    v.textContent=T.verdict((avg>=0?"+":"")+avg.toFixed(2),pi,ni,Math.max(0,100-pi-ni))+(corpusTotal()>500?" "+T.truncNote:"");}
+  drawChart(rows);
+  const kw=$("keywords");
+  if(!state.keywords.length)kw.innerHTML=`<p class="mut">${esc(T.noKw)}</p>`;
+  else{const mx=state.keywords[0].s||1;
+    kw.innerHTML=state.keywords.map(k=>`<div class="kw"><span>${esc(k.w)}</span><span class="bar"><i style="width:${(k.s/mx*100).toFixed(1)}%"></i></span><span class="n">${k.s.toFixed(3)}</span></div>`).join("");}
+  $("theadRow").innerHTML=[T.thN,T.thText,T.thLang,T.thWords,T.thScore,T.thLabel,T.thHits].map(h=>`<th scope="col">${esc(h)}</th>`).join("");
+  const langName={ar:T.arL,en:T.enL,mix:T.mixL,none:T.noneL};
+  $("tbody").innerHTML=n?rows.map((r,i)=>`<tr><td>${i+1}</td><td dir="auto">${esc(r.text.length>140?[...r.text].slice(0,140).join("")+"…":r.text)}</td>
+    <td>${esc(langName[r.lang])}</td><td>${r.words}</td><td class="mono">${r.compound>=0?"+":""}${r.compound.toFixed(2)}</td>
+    <td><span class="chip2 ${r.label}">${esc(T[r.label])}</span></td>
+    <td class="hit">${r.hits.length?r.hits.slice(0,20).map(h=>`<b class="${h.w>0?"p":"n"}">${esc(h.word)}</b> (${h.w>0?"+":""}${h.w}${h.notes.length?", "+esc(h.notes.join(", ")):""})`).join(" · ")+(r.hits.length>20?" · "+esc(T.moreHits(r.hits.length-20)):""):"—"}</td></tr>`).join("")
+    :`<tr><td colspan="7" class="mut">${esc(T.noRows)}</td></tr>`;
+  if(logIt&&n)logEvent(T.logAnalyze(n),"logAnalyze",[n]);
+}
+function drawChart(rows){
+  const c=$("chart"),x=c.getContext("2d");
+  const W=640,H=290,DPR=2;
+  if(c.width!==W*DPR){c.width=W*DPR;c.height=H*DPR;}
+  x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,W,H);
+  x.direction="ltr";x.textAlign="left";
+  const mid=H/2,amp=H*0.40;
+  x.lineWidth=1;x.strokeStyle="rgba(255,255,255,.18)";
+  [mid-amp,mid+amp].forEach(y=>{x.beginPath();x.moveTo(38,y);x.lineTo(W-8,y);x.stroke();});
+  x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=1.6;
+  x.beginPath();x.moveTo(38,mid);x.lineTo(W-8,mid);x.stroke();
+  x.fillStyle="#a5b3d4";x.font="13px system-ui";
+  x.fillText("+1",6,mid-amp+4);x.fillText("0",12,mid+4);x.fillText("-1",6,mid+amp+4);
+  if(!rows.length){x.font="16px system-ui";x.textAlign="center";x.fillText(t().noRows,W/2,mid-14);return;}
+  let bars=rows;
+  if(rows.length>120){bars=[];const per=rows.length/120;
+    for(let i=0;i<120;i++){const seg=rows.slice(Math.floor(i*per),Math.floor((i+1)*per));
+      const avg=seg.reduce((a,r)=>a+r.compound,0)/Math.max(1,seg.length);
+      bars.push({compound:avg,label:avg>0.15?"pos":avg<-0.15?"neg":"neu"});}}
+  const slot=(W-52)/bars.length,bw=Math.max(2,Math.min(34,slot*0.62));
+  bars.forEach((r,i)=>{const cx=44+slot*i+slot/2,h=Math.max(2,Math.abs(r.compound)*amp);
+    x.fillStyle=r.label==="pos"?"#34d399":r.label==="neg"?"#fb7185":"#fbbf24";
+    const y=r.compound>=0?mid-h:mid;
+    x.beginPath();
+    if(x.roundRect)x.roundRect(cx-bw/2,y,bw,h,3);else x.rect(cx-bw/2,y,bw,h);
+    x.fill();});
+}
+/* ---------- Naive Bayes ---------- */
+let model=null;
+function parseTrain(){
+  return $("train").value.split(/\n/).slice(0,2000).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const i=l.indexOf("|"); if(i<1)return null;
+    const label=l.slice(0,i).trim().replace(/\s+/g," "),text=l.slice(i+1).trim();
+    if(!label||!text)return null;
+    const tokens=tokenize(text).map(x=>x.n);
+    return tokens.length?{label,key:label.toLowerCase(),text,tokens}:null;
+  }).filter(Boolean);
+}
+function trainNB(examples){
+  const display=new Map(); examples.forEach(e=>{if(!display.has(e.key))display.set(e.key,e.label);});
+  const labels=[...display.keys()];
+  const vocab=new Set(); examples.forEach(e=>e.tokens.forEach(w=>vocab.add(w)));
+  const counts=new Map(),totals=new Map(),docs=new Map();
+  labels.forEach(l=>{counts.set(l,new Map());totals.set(l,0);docs.set(l,0);});
+  examples.forEach(e=>{docs.set(e.key,docs.get(e.key)+1);
+    e.tokens.forEach(w=>{counts.get(e.key).set(w,(counts.get(e.key).get(w)||0)+1);totals.set(e.key,totals.get(e.key)+1);});});
+  return {labels,display,vocab,counts,totals,docs,n:examples.length};
+}
+function predictNB(m,text){
+  const toks=tokenize(text).map(x=>x.n); const V=Math.max(1,m.vocab.size);
+  const scored=m.labels.map(l=>{
+    let s=Math.log((m.docs.get(l)+1)/(m.n+m.labels.length));
+    toks.forEach(w=>{s+=Math.log(((m.counts.get(l).get(w)||0)+1)/(m.totals.get(l)+V));});
+    return {label:m.display.get(l)||l,log:s};
+  });
+  const mx=Math.max(...scored.map(s=>s.log));
+  const ex=scored.map(s=>Math.exp(s.log-mx)); const sum=ex.reduce((a,b)=>a+b,0);
+  return scored.map((s,i)=>({label:s.label,p:ex[i]/sum})).sort((a,b)=>b.p-a.p);
+}
+let lastTrain=null,lastPred=null;
+function doTrain(){
+  const T=t(); const ex=parseTrain();
+  const byLabel=new Map(); ex.forEach(e=>{if(!byLabel.has(e.key))byLabel.set(e.key,[]);byLabel.get(e.key).push(e);});
+  const labels=[...byLabel.keys()];
+  $("predOut").innerHTML=""; lastPred=null;
+  if(labels.length<2||labels.some(l=>byLabel.get(l).length<2)){
+    model=null;lastTrain={need:true};$("nbInfo").textContent=T.nbNeed;return;}
+  const train=[],test=[];
+  labels.forEach(l=>byLabel.get(l).forEach((e,i)=>{(i%4===3?test:train).push(e);}));
+  const useTest=test.length>=labels.length;
+  const evalModel=trainNB(useTest?train:ex);
+  const evalSet=useTest?test:ex;
+  const correct=evalSet.filter(e=>predictNB(evalModel,e.text)[0].label.toLowerCase()===e.key).length;
+  const acc=evalSet.length?Math.round(correct/evalSet.length*100):0;
+  model=trainNB(ex);
+  lastTrain={labels:labels.length,trained:model.n,evalN:evalSet.length,acc,useTest,vocab:model.vocab.size};
+  renderTrainInfo();
+  logEvent(T.logTrain(labels.length,acc),"logTrain",[labels.length,acc]);
+}
+function renderTrainInfo(){
+  if(!lastTrain)return; const T=t();
+  if(lastTrain.need){$("nbInfo").textContent=T.nbNeed;return;}
+  $("nbInfo").textContent=T.nbDone(lastTrain.labels,lastTrain.trained,lastTrain.evalN,lastTrain.acc,lastTrain.useTest?T.nbTest:T.nbResub)
+    +" "+T.nbVocab(lastTrain.vocab)+" "+T.retrained;
+}
+function doPredict(){
+  const T=t(); const txt=$("predIn").value.trim();
+  if(!model){lastPred={need:true};$("predOut").innerHTML=`<p class="mut">${esc(T.predNeed)}</p>`;return;}
+  if(!txt){lastPred={empty:true};$("predOut").innerHTML=`<p class="mut">${esc(T.predEmpty)}</p>`;return;}
+  const toks=tokenize(txt).map(x=>x.n);
+  if(!toks.length){lastPred={noWords:true};$("predOut").innerHTML=`<p class="mut">${esc(T.predNoWords)}</p>`;return;}
+  const unseen=!toks.some(w=>model.vocab.has(w));
+  const res=predictNB(model,txt);
+  lastPred={res,unseen};
+  renderPred();
+  logEvent(T.logPred(res[0].label),"logPred",[res[0].label]);
+}
+function renderPred(){
+  if(!lastPred)return; const T=t();
+  if(lastPred.need){$("predOut").innerHTML=`<p class="mut">${esc(T.predNeed)}</p>`;return;}
+  if(lastPred.empty){$("predOut").innerHTML=`<p class="mut">${esc(T.predEmpty)}</p>`;return;}
+  if(lastPred.noWords){$("predOut").innerHTML=`<p class="mut">${esc(T.predNoWords)}</p>`;return;}
+  const res=lastPred.res;
+  $("predOut").innerHTML=`<p style="font-weight:900;margin:0 0 8px">${esc(T.predTop(res[0].label,(res[0].p*100).toFixed(1)))}</p>`+
+    res.map(r=>`<div class="prob"><span dir="auto">${esc(r.label)}</span><span class="bar"><i style="width:${(r.p*100).toFixed(1)}%"></i></span><span class="n">${(r.p*100).toFixed(1)}%</span></div>`).join("")+
+    (lastPred.unseen?`<p class="mut">${esc(T.predUnseen)}</p>`:"");
+}
+/* ---------- Samples (editable demo data, labeled as such) ---------- */
+const SAMPLE_CORPUS=[
+"الخدمة ممتازة والتوصيل سريع جدا، أنصح به بقوة",
+"التطبيق بطيء ومزعج، وكل مرة يتعطل عند الدفع",
+"جودة الطعام لذيذة والمكان نظيف والتعامل لطيف",
+"السعر غالي والجودة رديئة، تجربة سيئة لن تتكرر",
+"ليس سيئا كما توقعت، بل كان جيدا ومريحا",
+"The battery life is excellent and the screen is beautiful",
+"This update is terrible, it crashes and feels very slow",
+"Customer support was friendly and helpful, great experience",
+"Not good at all — the room was dirty and noisy",
+"منتج رائع وسعره مناسب، شكرا لكم على التعامل الراقي"].join("\n");
+const SAMPLE_TRAIN=[
+"رياضة | فاز الفريق بالمباراة بعد هدف رائع في الدقيقة الأخيرة",
+"رياضة | اللاعب سجل هدفين وقاد فريقه إلى الفوز بالبطولة",
+"رياضة | المدرب أعلن تشكيلة الفريق قبل مباراة الغد المهمة",
+"رياضة | الجمهور احتفل بفوز الفريق في المباراة والهدف الحاسم",
+"رياضة | حارس المرمى تصدى لركلة جزاء حاسمة في المباراة",
+"رياضة | بطولة الدوري تشهد منافسة قوية بين الفرق هذا الموسم",
+"تقنية | أطلقت الشركة هاتفا جديدا بمعالج أسرع وكاميرا أفضل",
+"تقنية | تحديث البرنامج الجديد يصلح ثغرات أمنية مهمة",
+"تقنية | الذكاء الاصطناعي يغير طريقة عمل الشركات والبرمجيات",
+"تقنية | المبرمج كتب كودا جديدا لتحسين أداء التطبيق",
+"تقنية | شبكات الجيل الخامس تسرع الاتصال بالإنترنت كثيرا",
+"تقنية | قاعدة البيانات الجديدة تخزن ملايين السجلات بأمان",
+"طقس | أمطار غزيرة متوقعة غدا مع انخفاض درجات الحرارة",
+"طقس | الشمس مشرقة اليوم والجو معتدل في معظم المدن",
+"طقس | عاصفة ترابية تقترب ورياح قوية مساء اليوم",
+"طقس | تساقط الثلوج على المرتفعات مع موجة برد شديدة",
+"طقس | درجات الحرارة ترتفع صيفا وتصل إلى خمسين درجة",
+"طقس | الغيوم تغطي السماء واحتمال هطول المطر مرتفع"].join("\n");
+/* ---------- Export ---------- */
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function summaryText(){
+  const T=t(),rows=state.rows,n=rows.length;
+  const avg=n?rows.reduce((a,r)=>a+r.compound,0)/n:0;
+  const pos=n?Math.round(rows.filter(r=>r.label==="pos").length/n*100):0;
+  const neg=n?Math.round(rows.filter(r=>r.label==="neg").length/n*100):0;
+  return `${T.sumTitle}\n${T.kTexts}: ${n} | ${T.kAvg}: ${avg.toFixed(2)} | ${T.kPos}: ${pos}% | ${T.kNeg}: ${neg}%\n${T.kwT}: ${state.keywords.slice(0,8).map(k=>k.w).join(", ")}`;
+}
+</script>
+<script>
+function applyLang(){
+  const T=t();
+  document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(T[k]!=null)el.textContent=T[k];});
+  $("langBtn").textContent=T.langBtn;
+  $("sabIn").placeholder=T.sabPh;
+  $("sabIn").setAttribute("aria-label",T.sabPh);
+  $("sabClose").setAttribute("aria-label",T.closeL);
+  $("chart").setAttribute("aria-label",T.chartL);
+  document.querySelectorAll("svg.icon").forEach(sv=>{sv.setAttribute("aria-hidden","true");sv.setAttribute("focusable","false");});
+  $("corpus").placeholder=lang==="ar"?"مثال: الخدمة ممتازة والتوصيل سريع\nالتطبيق بطيء ومزعج":"Example: The service was excellent and fast\nThe app is slow and annoying";
+  $("train").placeholder=lang==="ar"?"رياضة | فاز الفريق بالمباراة\nتقنية | تحديث برنامج جديد":"sports | The team won the match\ntech | A new software update";
+  $("predIn").placeholder=lang==="ar"?"اكتب نصاً لتصنيفه…":"Type a text to classify…";
+  render(false);
+  renderChips();
+  renderLog(); renderTrainInfo(); renderPred();
+}
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";applyLang();};
+let deb=null;
+$("corpus").addEventListener("input",()=>{clearTimeout(deb);deb=setTimeout(()=>render(false),250);});
+$("analyzeBtn").onclick=()=>render(true);
+$("sampleBtn").onclick=()=>{$("corpus").value=SAMPLE_CORPUS;render(true);logEvent(t().logSample,"logSample");};
+$("clearBtn").onclick=()=>{$("corpus").value="";render(false);logEvent(t().logClear,"logClear");};
+function parseCSV(text){
+  const firstLine=text.split(/\r?\n/)[0]||"";
+  const delim=(firstLine.split(";").length>firstLine.split(",").length)?";":",";
+  const rows=[];let row=[],field="",q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){field+='"';i++;}else q=false;}else field+=ch;}
+    else if(ch==='"'&&field==="")q=true;
+    else if(ch===delim){row.push(field);field="";}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(field);field="";rows.push(row);row=[];}
+    else field+=ch;}
+  if(field!==""||row.length){row.push(field);rows.push(row);}
+  return rows.filter(r=>r.some(c=>c.trim()!==""));
+}
+$("fileIn").addEventListener("change",async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f)return;
+  if(f.size>2*1024*1024){logEvent(t().fileBig,"fileBig");return;}
+  try{
+    const buf=await f.arrayBuffer();
+    let txt;
+    try{txt=new TextDecoder("utf-8",{fatal:true}).decode(buf);}
+    catch(_){txt=new TextDecoder("windows-1256").decode(buf);}
+    txt=txt.replace(/^\uFEFF/,"");
+    if(/\.csv$/i.test(f.name)){
+      const rows=parseCSV(txt);
+      let col=0,start=0;
+      if(rows.length){const head=rows[0].map(c=>c.trim().toLowerCase());
+        const ti=head.indexOf("text");
+        if(ti>=0){col=ti;start=1;}
+        else if(head.includes("index")||head.includes("label"))start=1;}
+      txt=rows.slice(start).map(r=>(r[col]||"").trim()).filter(Boolean).join("\n");
+    }
+    if(!txt.trim()){logEvent(t().fileEmpty,"fileEmpty");return;}
+    $("corpus").value=txt;render(true);logEvent(t().logFile(corpusLines().length,f.name),"logFile",[corpusLines().length,f.name]);
+  }catch(_){logEvent(t().logFileErr,"logFileErr");}
+});
+$("trainBtn").onclick=doTrain;
+const SAMPLE_TRAIN_EN=["sports | The team won the match with a late goal","sports | The player scored two goals in the final match","sports | The coach announced the team lineup before the game","sports | Fans celebrated the team victory and the trophy","sports | The goalkeeper saved a penalty in the match","sports | The league title race is close this season","tech | The company launched a faster phone with a better camera","tech | The new software update fixes security bugs","tech | Artificial intelligence is changing software companies","tech | The programmer wrote new code to speed up the app","tech | Faster networks improve internet connection speed","tech | The database stores millions of records safely","weather | Heavy rain is expected tomorrow with colder temperatures","weather | The sun is shining today and the weather is mild","weather | A dust storm with strong winds arrives tonight","weather | Snow falls on the mountains in the cold wave","weather | Summer temperatures rise to fifty degrees","weather | Clouds cover the sky and rain is likely"].join("\n");
+$("trainSampleBtn").onclick=()=>{$("train").value=lang==="ar"?SAMPLE_TRAIN:SAMPLE_TRAIN_EN;doTrain();logEvent(t().logSample,"logSample");};
+$("train").addEventListener("input",()=>{if(model&&lastTrain&&!lastTrain.need)$("nbInfo").textContent=t().staleModel;});
+$("predBtn").onclick=doPredict;
+function csvCell(v){let x=String(v);if(/^[=+\-@\t\r]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"';}
+$("csvBtn").onclick=()=>{
+  if(!state.rows.length){logEvent(t().noData,"noData");return;}
+  const head="index,text,language,words,compound,label,hits\n";
+  const body=state.rows.map((r,i)=>[i+1,csvCell(r.text),r.lang,r.words,r.compound,r.label,csvCell(r.hits.map(h=>h.word+":"+(h.w>0?"+":"")+h.w).join(" "))].join(",")).join("\n");
+  download("sentiment-report.csv","\uFEFF"+head+body,"text/csv;charset=utf-8");logEvent(t().logExport("CSV"),"logExport",["CSV"]);
+};
+$("jsonBtn").onclick=()=>{
+  if(!state.rows.length){logEvent(t().noData,"noData");return;}
+  download("sentiment-report.json",JSON.stringify({generated:new Date().toISOString(),summary:summaryText(),
+    keywords:state.keywords,rows:state.rows.map(r=>({text:r.text,language:r.lang,words:r.words,compound:r.compound,label:r.label,hits:r.hits}))},null,2),"application/json");
+  logEvent(t().logExport("JSON"),"logExport",["JSON"]);
+};
+$("copyBtn").onclick=async()=>{
+  if(!state.rows.length){logEvent(t().noData,"noData");return;}
+  try{await navigator.clipboard.writeText(summaryText());logEvent(t().logCopy,"logCopy");}
+  catch(_){try{const ta=document.createElement("textarea");ta.value=summaryText();document.body.appendChild(ta);
+    ta.select();document.execCommand("copy");ta.remove();logEvent(t().logCopy,"logCopy");}
+    catch(__){logEvent(t().logCopyErr,"logCopyErr");}}
+};
+
+/* ---------- Sabouna AI assistant ---------- */
+const sabHistory=[];
+function sabMsg(text,who){const d=document.createElement("div");d.className="msg "+who;d.dir="auto";d.textContent=text;const box=$("sabMsgs");box.appendChild(d);while(box.children.length>60)box.firstChild.remove();box.scrollTop=1e9;return d;}
+function renderChips(){$("sabChips").innerHTML="";t().chips.forEach(c=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=c;b.onclick=()=>askSab(c);$("sabChips").appendChild(b);});}
+function localAnswer(q){
+  const s=q.toLowerCase(); const ar=lang==="ar"; const rows=state.rows,n=rows.length;
+  const has=(...ws)=>ws.some(w=>s.includes(w));
+  if(has("من صنع","من طور","who made","who built","مرتضى","mortada"))
+    return ar?"صانع هذا المشروع ومطوّره هو المبرمج مرتضى، وأنا صابونة AI مساعدك داخل المشروع. 🔴":"This project was made and developed by Programmer Mortada, and I'm Sabouna AI, your assistant inside the project. 🔴";
+  if(has("تصدير","export","csv","json","نسخ","copy"))
+    return ar?"أسفل جدول التفصيل تجد أزرار تصدير CSV وJSON (فيهما كل نص ودرجته والكلمات المؤثرة) ونسخ الملخص للحافظة.":"Below the breakdown table you'll find CSV and JSON export (every text, score and influential words) plus a copy-summary button.";
+  if(has("بياناتي","current data","my data","كم نص","how many texts"))
+    {if(!n)return ar?"لا توجد نصوص محلّلة بعد. ألصق نصوصاً (سطر لكل نص) أو اضغط «مثال قابل للتعديل» وسألخّصها لك هنا.":"No texts analyzed yet. Paste texts (one per line) or press “Editable example” and I'll summarize them here.";
+     const avg=rows.reduce((a,r)=>a+r.compound,0)/n;
+     const pos=Math.round(rows.filter(r=>r.label==="pos").length/n*100),neg=Math.round(rows.filter(r=>r.label==="neg").length/n*100);
+     return (ar?`عندك الآن ${n} نصاً محلّلاً، متوسط المشاعر ${avg.toFixed(2)}، ${pos}% إيجابي و${neg}% سلبي. أبرز الكلمات المفتاحية: ${state.keywords.slice(0,5).map(k=>k.w).join("، ")||"—"}.`
+              :`You currently have ${n} analyzed texts, average sentiment ${avg.toFixed(2)}, ${pos}% positive and ${neg}% negative. Top keywords: ${state.keywords.slice(0,5).map(k=>k.w).join(", ")||"—"}.`);}
+  if(has("أدرّب","ادرب","المصنّف","المصنف","classifier","naive","train","تدريب"))
+    return ar?"في صندوق التدريب اكتب مثالاً موسوماً في كل سطر بصيغة: التصنيف | النص — تصنيفان على الأقل ومثالان لكل تصنيف (الأفضل 6+ لكل تصنيف). اضغط «درّب المصنّف» فتُحسب الدقة على كل رابع مثال محجوزاً للاختبار، ثم اكتب نصاً جديداً في صندوق التنبؤ لترى احتمالات كل تصنيف."
+             :"In the training box, write one labeled example per line as: label | text — at least 2 labels and 2 examples each (6+ each is better). Press “Train classifier” and accuracy is measured on every 4th held-out example; then type a new text in the predict box to see each label's probability.";
+  if(has("كلمات مفتاحية","keywords","tf-idf","tfidf"))
+    return ar?"الكلمات المفتاحية تُحسب بـ TF-IDF حقيقي على نصوصك: كلمة تتكرر كثيراً في نصوص قليلة تأخذ وزناً أعلى من كلمة منتشرة في كل النصوص، وكلمات الوقف (في، من، the، and…) مستبعدة. كلما أضفت نصوصاً أصبحت النتيجة أدق."
+             :"Keywords use real TF-IDF over your texts: a word frequent in few texts outweighs one spread across all texts, and stopwords (the, and, في، من…) are excluded. More texts make it sharper.";
+  if(has("ما هذا","what is this","عن المختبر","about this","ما المشروع","what is the project"))
+    return ar?"هذا مختبر ذكاء النصوص والمشاعر من المبرمج مرتضى: تحليل مشاعر عربي/إنجليزي بمعجم شفاف يفهم النفي (ليس جيداً) والمكثّفات (ممتاز جداً)، كلمات مفتاحية TF-IDF، وتدريب مصنّف Naive Bayes على أمثلتك الموسومة — كله في متصفحك دون إرسال نصوصك لأي خادم."
+             :"This is the Text Intelligence & Sentiment Lab by Programmer Mortada: Arabic/English sentiment with a transparent lexicon that handles negation (not good) and intensifiers (very excellent), TF-IDF keywords, and a Naive Bayes classifier you train on your own labeled examples — all in your browser, your texts never leave your device.";
+  if(has("كيف تُحسب","كيف تحسب","المشاعر","sentiment","الدرجة","score","معجم","lexicon","نفي","negation"))
+    return ar?"كل كلمة في المعجم الإيجابي تأخذ +1 والسلبية ‎-1‎. إذا سبقها نفي قريب (لا، ليس، مش، not…) تنقلب إشارتها مرة واحدة، وإذا جاورها مكثّف قبلها أو بعدها (very good / سريع جداً) تُضرب في 1.4–2. ثم الدرجة المركّبة = المجموع ÷ √(المجموع²+4) فتقع بين ‎-1‎ و ‎+1‎؛ فوق 0.15 إيجابي وتحت ‎-0.15‎ سلبي. كل كلمة مؤثرة ظاهرة في الجدول."
+             :"Each positive-lexicon word scores +1, each negative word -1. A preceding negation (not, never, لا، ليس…) flips the sign; a neighboring intensifier before or after it (very good / سريع جداً) multiplies by 1.4–2. The compound score = sum ÷ √(sum²+4), landing between -1 and +1; above 0.15 is positive, below -0.15 negative. Every influential word is listed in the table.";
+  if(has("بياناتي","بيانات","current data","my data","الحالية","كم نص","how many"))
+    {if(!n)return ar?"لا توجد نصوص محلّلة بعد. ألصق نصوصاً (سطر لكل نص) أو اضغط «مثال قابل للتعديل» وسألخّصها لك هنا.":"No texts analyzed yet. Paste texts (one per line) or press “Editable example” and I'll summarize them here.";
+     const avg=rows.reduce((a,r)=>a+r.compound,0)/n;
+     const pos=Math.round(rows.filter(r=>r.label==="pos").length/n*100),neg=Math.round(rows.filter(r=>r.label==="neg").length/n*100);
+     return (ar?`عندك الآن ${n} نصاً محلّلاً، متوسط المشاعر ${avg.toFixed(2)}، ${pos}% إيجابي و${neg}% سلبي. أبرز الكلمات المفتاحية: ${state.keywords.slice(0,5).map(k=>k.w).join("، ")||"—"}.`
+              :`You currently have ${n} analyzed texts, average sentiment ${avg.toFixed(2)}, ${pos}% positive and ${neg}% negative. Top keywords: ${state.keywords.slice(0,5).map(k=>k.w).join(", ")||"—"}.`);}
+  if(has("أدرّب","ادرب","المصنّف","المصنف","classifier","naive","train","تدريب"))
+    return ar?"في صندوق التدريب اكتب مثالاً موسوماً في كل سطر بصيغة: التصنيف | النص — تصنيفان على الأقل ومثالان لكل تصنيف (الأفضل 6+ لكل تصنيف). اضغط «درّب المصنّف» فتُحسب الدقة على كل رابع مثال محجوزاً للاختبار، ثم اكتب نصاً جديداً في صندوق التنبؤ لترى احتمالات كل تصنيف."
+             :"In the training box, write one labeled example per line as: label | text — at least 2 labels and 2 examples each (6+ each is better). Press “Train classifier” and accuracy is measured on every 4th held-out example; then type a new text in the predict box to see each label's probability.";
+  if(has("كلمات مفتاحية","keywords","tf-idf","tfidf"))
+    return ar?"الكلمات المفتاحية تُحسب بـ TF-IDF حقيقي على نصوصك: كلمة تتكرر كثيراً في نصوص قليلة تأخذ وزناً أعلى من كلمة منتشرة في كل النصوص، وكلمات الوقف (في، من، the، and…) مستبعدة. كلما أضفت نصوصاً أصبحت النتيجة أدق."
+             :"Keywords use real TF-IDF over your texts: a word frequent in few texts outweighs one spread across all texts, and stopwords (the, and, في، من…) are excluded. More texts make it sharper.";
+  if(has("تصدير","export","csv","json","نسخ","copy"))
+    return ar?"أسفل جدول التفصيل تجد أزرار تصدير CSV وJSON (فيهما كل نص ودرجته والكلمات المؤثرة) ونسخ الملخص للحافظة.":"Below the breakdown table you'll find CSV and JSON export (every text, score and influential words) plus a copy-summary button.";
+  if(has("من صنع","من طور","who made","who built","مرتضى","mortada"))
+    return ar?"صانع هذا المشروع ومطوّره هو المبرمج مرتضى، وأنا صابونة AI مساعدك داخل المشروع. 🔴":"This project was made and developed by Programmer Mortada, and I'm Sabouna AI, your assistant inside the project. 🔴";
+  return null;
+}
+async function askSab(q){
+  q=(q||"").trim(); if(!q)return;
+  sabMsg(q,"me");
+  const local=localAnswer(q);
+  if(local){sabMsg(local,"bot");return;}
+  const thinking=sabMsg(lang==="ar"?"صابونة تفكّر… 🔴":"Sabouna is thinking… 🔴","bot");
+  try{
+    const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),30000);
+    const r=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+      body:JSON.stringify({message:q,project:"Text Intelligence & Sentiment Lab",lang,history:sabHistory.slice(-10)})});
+    sabHistory.push({role:"user",content:q});if(sabHistory.length>20)sabHistory.splice(0,sabHistory.length-20);
+    clearTimeout(to);
+    const data=await r.json().catch(()=>({}));
+    if(data.reply){thinking.textContent=data.reply;sabHistory.push({role:"assistant",content:data.reply});if(sabHistory.length>20)sabHistory.splice(0,sabHistory.length-20);}
+    else thinking.textContent=data.error||(lang==="ar"?"خدمة صابونة العامة غير متاحة الآن، لكن أسئلة المشروع وبياناتك أجيب عنها محلياً فوراً. جرّب: «ما بياناتي الحالية؟»":"Sabouna's general service is unavailable right now, but I answer project and data questions locally. Try: “What is my current data?”");
+  }catch(e){
+    thinking.textContent=lang==="ar"?"تعذّر الاتصال بخدمة صابونة العامة الآن، لكن أسئلة المشروع وبياناتك أجيب عنها محلياً فوراً. جرّب: «كيف تُحسب المشاعر؟»":"Couldn't reach Sabouna's general service right now, but I answer project and data questions locally. Try: “How is sentiment computed?”";
+  }
+  $("sabMsgs").scrollTop=1e9;
+}
+function setSab(open){const p=$("sabPanel");p.hidden=!open;p.classList.toggle("open",open);
+  $("sabBtn").setAttribute("aria-expanded",String(open));
+  if(open){if(!$("sabMsgs").children.length)sabMsg(t().sabHello,"bot");$("sabIn").focus();}
+  else $("sabBtn").focus();}
+$("sabBtn").onclick=()=>setSab($("sabPanel").hidden);
+$("sabClose").onclick=()=>setSab(false);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sabPanel").hidden)setSab(false);});
+$("sabForm").onsubmit=e=>{e.preventDefault();const v=$("sabIn").value;$("sabIn").value="";askSab(v);};
+const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
+let eyeRaf=0,eyeXY=null;
+function moveEyes(cx,cy){if(reduceMotion.matches)return;eyeXY=[cx,cy];if(eyeRaf)return;
+  eyeRaf=requestAnimationFrame(()=>{eyeRaf=0;const[cx,cy]=eyeXY;
+  document.querySelectorAll(".pupil").forEach(p=>{const r=p.parentElement.getBoundingClientRect();
+  const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2),a=Math.atan2(dy,dx),d=Math.min(3.2,Math.hypot(dx,dy)/40);
+  p.style.transform=`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`;});});}
+addEventListener("pointermove",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("pointerdown",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("touchmove",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+applyLang();
+</script>
+</body>
+</html>
