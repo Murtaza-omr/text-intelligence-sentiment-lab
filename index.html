@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مختبر ذكاء النصوص والمشاعر | Text Intelligence &amp; Sentiment Lab — المبرمج مرتضى</title>
-<meta name="description" content="تحليل مشاعر عربي/إنجليزي حقيقي بالمتصفح: معجم شفاف مع نفي ومكثّفات، كلمات مفتاحية TF-IDF، وتدريب مصنّف Naive Bayes على بياناتك. Real in-browser Arabic/English sentiment analysis, TF-IDF keywords and a Naive Bayes trainer by Programmer Mortada.">
+<title>مختبر ذكاء النصوص والمشاعر | Text Intelligence &amp; Sentiment Lab — المطور مرتضى</title>
+<meta name="description" content="تحليل مشاعر عربي/إنجليزي حقيقي بالمتصفح: معجم شفاف مع نفي ومكثّفات، كلمات مفتاحية TF-IDF، وتدريب مصنّف Naive Bayes على بياناتك. Real in-browser Arabic/English sentiment analysis, TF-IDF keywords and a Naive Bayes trainer by Developer Mortada.">
 <style>
 :root{--bg:#080a18;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.1);--line:rgba(255,255,255,.15);--txt:#f3f6ff;--mut:#a5b3d4;--acc:#f472b6;--acc2:#818cf8;--good:#34d399;--warn:#fbbf24;--bad:#fb7185;--red:#ef4444}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 520px at 88% -10%,#831843 0,transparent 60%),radial-gradient(820px 520px at 0 112%,#312e81 0,transparent 55%),var(--bg);color:var(--txt);min-height:100vh}
@@ -164,7 +164,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let lang="ar";
 const I={
-ar:{title:"مختبر ذكاء النصوص والمشاعر",subtitle:"حلّل مشاعر نصوصك العربية والإنجليزية بمعجم شفاف يفهم النفي والمكثّفات، استخرج الكلمات المفتاحية بـ TF-IDF، ودرّب مصنّف Naive Bayes حقيقياً على أمثلتك الموسومة — كل الحساب في متصفحك.",credit:"المبرمج مرتضى",langBtn:"English",
+ar:{title:"مختبر ذكاء النصوص والمشاعر",subtitle:"حلّل مشاعر نصوصك العربية والإنجليزية بمعجم شفاف يفهم النفي والمكثّفات، استخرج الكلمات المفتاحية بـ TF-IDF، ودرّب مصنّف Naive Bayes حقيقياً على أمثلتك الموسومة — كل الحساب في متصفحك.",credit:"المطور مرتضى",langBtn:"English",
 dash:"لوحة التحكم الحقيقية",honest:"الصدق أولاً: درجة المشاعر معجمية شفافة (كل كلمة مؤثرة تظهر في الجدول مع أثر النفي/التكثيف)، ليست نموذجاً لغوياً ضخماً — قد تخطئ في السخرية والسياق المعقّد. مصنّف Naive Bayes يتعلم فقط من أمثلتك أنت. لا تُرسل نصوصك إلى أي خادم.",
 corpusIn:"النصوص المراد تحليلها",corpusLab:"نص واحد في كل سطر (تقييمات، تعليقات، رسائل…)",analyze:"حلّل الآن",sample:"مثال قابل للتعديل",clear:"مسح",
 uploadLab:"أو ارفع ملف .txt / .csv (سطر لكل نص)",corpusNote:"يُحلَّل تلقائياً أثناء الكتابة. الأسطر الفارغة تُتجاهل. حدّ عملي: أول 500 سطر، و4000 حرف لكل سطر.",
@@ -174,7 +174,7 @@ tableT:"تفصيل كل نص — لماذا هذه الدرجة؟",expCsv:"تص�
 nbT:"تدريب مصنّف Naive Bayes",trainLab:"مثال موسوم في كل سطر بصيغة: التصنيف | النص",trainBtn:"درّب المصنّف",trainSample:"مثال تدريب قابل للتعديل",
 predT:"تنبؤ بنص جديد",predLab:"اكتب نصاً وسيصنّفه النموذج المدرَّب مع الاحتمالات",predBtn:"صنّف النص",
 predNote:"الاحتمالات من لوغاريتمات Naive Bayes مع تنعيم لابلاس α=1، مطبّعة بـ softmax. الكلمات غير المرئية في التدريب قد تنحاز بالتصنيف الأقل كلمات، لذا زوّد أمثلة متوازنة.",noData:"لا بيانات بعد — أضف نصوصاً أولاً.",fileBig:"الملف أكبر من 2MB — قسّمه أو قلّصه.",fileEmpty:"الملف فارغ، لم تتغيّر نصوصك.",truncNote:"تنبيه: قُصّت النصوص إلى أول 500 سطر.",predNoWords:"النص بلا كلمات قابلة للتصنيف (رموز فقط؟).",predUnseen:"تنبيه: لا كلمة في النص ظهرت في التدريب، فالنتيجة من أولويات التصنيفات فقط.",staleModel:"غيّرت أمثلة التدريب — أعد التدريب ليأخذ النموذج تعديلك.",retrained:"أُعيد تدريب النموذج النهائي على كل الأمثلة بعد التقييم.",closeL:"إغلاق",chartL:"رسم مشاعر كل نص",moreHits:n=>`+${n} أخرى`,
-logT:"سجل الأحداث",footer:"مختبر ذكاء النصوص والمشاعر — المبرمج مرتضى / Programmer Mortada",
+logT:"سجل الأحداث",footer:"مختبر ذكاء النصوص والمشاعر — المطور مرتضى / Developer Mortada",
 sabName:"صابونة AI",send:"إرسال",sabPh:"اسأل صابونة عن المشروع أو بياناتك…",
 kTexts:"نصوص محلّلة",kWords:"كلمات كلية",kAvg:"متوسط المشاعر",kPos:"نسبة الإيجابي",kNeg:"نسبة السلبي",kUniq:"كلمات فريدة",kDiv:"التنوع المعجمي",kLang:"عربي / إنجليزي / مختلط",
 pos:"إيجابي",neg:"سلبي",neu:"محايد",arL:"عربي",enL:"إنجليزي",mixL:"مختلط",noneL:"—",
@@ -191,10 +191,10 @@ nbTest:"اختبار محجوز: كل رابع مثال لكل تصنيف",nbRes
 nbVocab:v=>`حجم المفردات المتعلَّمة: ${v} كلمة.`,logTrain:(c,a)=>`دُرّب Naive Bayes: ${c} تصنيفات، دقة ${a}%.`,
 predNeed:"درّب المصنّف أولاً ثم اكتب نصاً للتنبؤ.",predEmpty:"اكتب نصاً للتنبؤ أولاً.",
 predTop:(l,p)=>`التصنيف الأرجح: ${l} (${p}%)`,logPred:l=>`تنبؤ جديد: ${l}.`,
-sumTitle:"ملخص مختبر ذكاء النصوص والمشاعر — المبرمج مرتضى",
+sumTitle:"ملخص مختبر ذكاء النصوص والمشاعر — المطور مرتضى",
 chips:["ما هذا المشروع؟","كيف تُحسب المشاعر؟","ما بياناتي الحالية؟","كيف أدرّب المصنّف؟"],
 sabHello:"أهلاً! أنا صابونة AI 🔴 اسألني عن المشروع، أو كيف تُحسب درجة المشاعر، أو عن بياناتك الحالية داخل المختبر."},
-en:{title:"Text Intelligence & Sentiment Lab",subtitle:"Analyze Arabic & English sentiment with a transparent lexicon that understands negation and intensifiers, extract TF-IDF keywords, and train a real Naive Bayes classifier on your own labeled examples — all computed in your browser.",credit:"Programmer Mortada",langBtn:"العربية",
+en:{title:"Text Intelligence & Sentiment Lab",subtitle:"Analyze Arabic & English sentiment with a transparent lexicon that understands negation and intensifiers, extract TF-IDF keywords, and train a real Naive Bayes classifier on your own labeled examples — all computed in your browser.",credit:"Developer Mortada",langBtn:"العربية",
 dash:"Live Dashboard",honest:"Honesty first: the sentiment score is a transparent lexicon (every influential word is shown in the table with negation/intensifier effects), not a large language model — it can miss sarcasm and complex context. The Naive Bayes classifier learns only from your examples. Your texts are never sent to a server.",
 corpusIn:"Texts to analyze",corpusLab:"One text per line (reviews, comments, messages…)",analyze:"Analyze now",sample:"Editable example",clear:"Clear",
 uploadLab:"Or upload a .txt / .csv file (one text per line)",corpusNote:"Analyzes live as you type. Empty lines are ignored. Practical limit: first 500 lines, 4000 characters per line.",
@@ -204,7 +204,7 @@ tableT:"Per-text breakdown — why this score?",expCsv:"Export CSV",expJson:"Exp
 nbT:"Train a Naive Bayes classifier",trainLab:"One labeled example per line: label | text",trainBtn:"Train classifier",trainSample:"Editable training example",
 predT:"Predict a new text",predLab:"Type a text and the trained model classifies it with probabilities",predBtn:"Classify text",
 predNote:"Probabilities come from Naive Bayes log-scores with Laplace smoothing α=1, normalized by softmax. Words unseen in training can bias toward the label with fewer words, so keep examples balanced.",noData:"No data yet — add texts first.",fileBig:"File is larger than 2MB — split or shrink it.",fileEmpty:"The file is empty; your texts were kept.",truncNote:"Note: texts were truncated to the first 500 lines.",predNoWords:"The text has no classifiable words (symbols only?).",predUnseen:"Note: no word in the text appeared in training, so this is from label priors only.",staleModel:"You edited the training examples — retrain so the model picks up your change.",retrained:"The final model was retrained on all examples after evaluation.",closeL:"Close",chartL:"Sentiment per text chart",moreHits:n=>`+${n} more`,
-logT:"Event log",footer:"Text Intelligence & Sentiment Lab — Programmer Mortada / المبرمج مرتضى",
+logT:"Event log",footer:"Text Intelligence & Sentiment Lab — Developer Mortada / المطور مرتضى",
 sabName:"Sabouna AI",send:"Send",sabPh:"Ask Sabouna about the project or your data…",
 kTexts:"Texts analyzed",kWords:"Total words",kAvg:"Average sentiment",kPos:"% positive",kNeg:"% negative",kUniq:"Unique words",kDiv:"Lexical diversity",kLang:"Arabic / English / Mixed",
 pos:"Positive",neg:"Negative",neu:"Neutral",arL:"Arabic",enL:"English",mixL:"Mixed",noneL:"—",
@@ -221,7 +221,7 @@ nbTest:"held-out test: every 4th example per label",nbResub:"resubstitution on t
 nbVocab:v=>`Learned vocabulary size: ${v} words.`,logTrain:(c,a)=>`Trained Naive Bayes: ${c} labels, accuracy ${a}%.`,
 predNeed:"Train the classifier first, then type a text to predict.",predEmpty:"Type a text to predict first.",
 predTop:(l,p)=>`Most likely label: ${l} (${p}%)`,logPred:l=>`New prediction: ${l}.`,
-sumTitle:"Text Intelligence & Sentiment Lab summary — Programmer Mortada",
+sumTitle:"Text Intelligence & Sentiment Lab summary — Developer Mortada",
 chips:["What is this project?","How is sentiment computed?","What is my current data?","How do I train the classifier?"],
 sabHello:"Hi! I'm Sabouna AI 🔴 Ask me about the project, how the sentiment score is computed, or about your current data in the lab."}};
 const t=()=>I[lang];
@@ -601,7 +601,7 @@ function localAnswer(q){
   const s=q.toLowerCase(); const ar=lang==="ar"; const rows=state.rows,n=rows.length;
   const has=(...ws)=>ws.some(w=>s.includes(w));
   if(has("من صنع","من طور","who made","who built","مرتضى","mortada"))
-    return ar?"صانع هذا المشروع ومطوّره هو المبرمج مرتضى، وأنا صابونة AI مساعدك داخل المشروع. 🔴":"This project was made and developed by Programmer Mortada, and I'm Sabouna AI, your assistant inside the project. 🔴";
+    return ar?"صانع هذا المشروع ومطوّره هو المطور مرتضى، وأنا صابونة AI مساعدك داخل المشروع. 🔴":"This project was made and developed by Developer Mortada, and I'm Sabouna AI, your assistant inside the project. 🔴";
   if(has("تصدير","export","csv","json","نسخ","copy"))
     return ar?"أسفل جدول التفصيل تجد أزرار تصدير CSV وJSON (فيهما كل نص ودرجته والكلمات المؤثرة) ونسخ الملخص للحافظة.":"Below the breakdown table you'll find CSV and JSON export (every text, score and influential words) plus a copy-summary button.";
   if(has("بياناتي","current data","my data","كم نص","how many texts"))
@@ -617,8 +617,8 @@ function localAnswer(q){
     return ar?"الكلمات المفتاحية تُحسب بـ TF-IDF حقيقي على نصوصك: كلمة تتكرر كثيراً في نصوص قليلة تأخذ وزناً أعلى من كلمة منتشرة في كل النصوص، وكلمات الوقف (في، من، the، and…) مستبعدة. كلما أضفت نصوصاً أصبحت النتيجة أدق."
              :"Keywords use real TF-IDF over your texts: a word frequent in few texts outweighs one spread across all texts, and stopwords (the, and, في، من…) are excluded. More texts make it sharper.";
   if(has("ما هذا","what is this","عن المختبر","about this","ما المشروع","what is the project"))
-    return ar?"هذا مختبر ذكاء النصوص والمشاعر من المبرمج مرتضى: تحليل مشاعر عربي/إنجليزي بمعجم شفاف يفهم النفي (ليس جيداً) والمكثّفات (ممتاز جداً)، كلمات مفتاحية TF-IDF، وتدريب مصنّف Naive Bayes على أمثلتك الموسومة — كله في متصفحك دون إرسال نصوصك لأي خادم."
-             :"This is the Text Intelligence & Sentiment Lab by Programmer Mortada: Arabic/English sentiment with a transparent lexicon that handles negation (not good) and intensifiers (very excellent), TF-IDF keywords, and a Naive Bayes classifier you train on your own labeled examples — all in your browser, your texts never leave your device.";
+    return ar?"هذا مختبر ذكاء النصوص والمشاعر من المطور مرتضى: تحليل مشاعر عربي/إنجليزي بمعجم شفاف يفهم النفي (ليس جيداً) والمكثّفات (ممتاز جداً)، كلمات مفتاحية TF-IDF، وتدريب مصنّف Naive Bayes على أمثلتك الموسومة — كله في متصفحك دون إرسال نصوصك لأي خادم."
+             :"This is the Text Intelligence & Sentiment Lab by Developer Mortada: Arabic/English sentiment with a transparent lexicon that handles negation (not good) and intensifiers (very excellent), TF-IDF keywords, and a Naive Bayes classifier you train on your own labeled examples — all in your browser, your texts never leave your device.";
   if(has("كيف تُحسب","كيف تحسب","المشاعر","sentiment","الدرجة","score","معجم","lexicon","نفي","negation"))
     return ar?"كل كلمة في المعجم الإيجابي تأخذ +1 والسلبية ‎-1‎. إذا سبقها نفي قريب (لا، ليس، مش، not…) تنقلب إشارتها مرة واحدة، وإذا جاورها مكثّف قبلها أو بعدها (very good / سريع جداً) تُضرب في 1.4–2. ثم الدرجة المركّبة = المجموع ÷ √(المجموع²+4) فتقع بين ‎-1‎ و ‎+1‎؛ فوق 0.15 إيجابي وتحت ‎-0.15‎ سلبي. كل كلمة مؤثرة ظاهرة في الجدول."
              :"Each positive-lexicon word scores +1, each negative word -1. A preceding negation (not, never, لا، ليس…) flips the sign; a neighboring intensifier before or after it (very good / سريع جداً) multiplies by 1.4–2. The compound score = sum ÷ √(sum²+4), landing between -1 and +1; above 0.15 is positive, below -0.15 negative. Every influential word is listed in the table.";
@@ -637,7 +637,7 @@ function localAnswer(q){
   if(has("تصدير","export","csv","json","نسخ","copy"))
     return ar?"أسفل جدول التفصيل تجد أزرار تصدير CSV وJSON (فيهما كل نص ودرجته والكلمات المؤثرة) ونسخ الملخص للحافظة.":"Below the breakdown table you'll find CSV and JSON export (every text, score and influential words) plus a copy-summary button.";
   if(has("من صنع","من طور","who made","who built","مرتضى","mortada"))
-    return ar?"صانع هذا المشروع ومطوّره هو المبرمج مرتضى، وأنا صابونة AI مساعدك داخل المشروع. 🔴":"This project was made and developed by Programmer Mortada, and I'm Sabouna AI, your assistant inside the project. 🔴";
+    return ar?"صانع هذا المشروع ومطوّره هو المطور مرتضى، وأنا صابونة AI مساعدك داخل المشروع. 🔴":"This project was made and developed by Developer Mortada, and I'm Sabouna AI, your assistant inside the project. 🔴";
   return null;
 }
 async function askSab(q){

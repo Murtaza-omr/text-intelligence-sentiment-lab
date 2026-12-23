@@ -1,6 +1,6 @@
 # مختبر ذكاء النصوص والمشاعر | Text Intelligence & Sentiment Lab
 
-**المبرمج مرتضى / Programmer Mortada** — هندسة ذكاء اصطناعي | AI Engineering
+**المطور مرتضى / Developer Mortada** — هندسة ذكاء اصطناعي | AI Engineering
 
 ## المعاينة الحية | Live preview
 https://murtaza-omr.github.io/text-intelligence-sentiment-lab/
@@ -44,4 +44,4 @@ The score is a transparent lexicon, not a large language model: sarcasm and comp
 5. Export CSV/JSON or copy the summary, and ask Sabouna AI (the red ball) about your data.
 
 ## الاعتماد | Credit
-المبرمج مرتضى / Programmer Mortada
+المطور مرتضى / Developer Mortada
